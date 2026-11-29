@@ -26,7 +26,6 @@ router.get('/:id', getRecipeById)
 
 // Login required
 router.post('/', protect, upload.single('image'), createRecipe)
-router.post('/', protect, upload.single('image'), createRecipe)
 router.put('/:id', protect, upload.single('image'), updateRecipe)
 router.delete('/:id', protect, deleteRecipe)
 

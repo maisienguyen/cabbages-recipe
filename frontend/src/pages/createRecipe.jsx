@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import './createRecipe.css'
 import { useAuth } from '../context/authContext'
 
 function CreateRecipe({ embedded = false, recipeId = null, onSaved }) {
+  const navigate = useNavigate()
   const { user } = useAuth()
   const { id: routeId } = useParams()
 
@@ -135,7 +136,12 @@ const handleRemoveImage = () => {
 }
 
   const handleSubmit = async (e) => {
-  e.preventDefault()
+     e.preventDefault()
+
+     const draftMode = e.nativeEvent.submitter?.name === 'draft'
+     console.log('Draft mode:', draftMode)
+     console.log('Is editing:', isEditing)
+     e.preventDefault()
 
   if (!user) {
     alert('Please log in before publishing a recipe.')
@@ -150,7 +156,7 @@ const handleRemoveImage = () => {
     data.append('category', formData.category)
     data.append('cookingTime', formData.cookingTime)
     data.append('servings', formData.servings)
-    data.append('isDraft', String(isDraft))
+    data.append('isDraft', String(draftMode))
 
     formData.ingredients
       .split('\n')
@@ -180,19 +186,24 @@ const handleRemoveImage = () => {
     )
 
     const result = await response.json()
+    console.log('Created recipe:', result)
+    console.log('Recipe ID:', result._id)
 
     if (!response.ok) {
       throw new Error(result.message || 'Failed to save recipe')
     }
 
-    alert(isEditing
-      ? 'Recipe updated successfully!'
-      : 'Recipe created successfully!'
-    )
-
-    if (onSaved) {
-  onSaved()
-}
+    if (!isEditing && !draftMode) {
+      console.log('NAVIGATING TO RECIPE:', result._id)
+      console.log('CURRENT PATH:', window.location.pathname)
+      navigate(`/recipes/${result._id}`)
+    } else if (onSaved) {
+      onSaved()
+    } else if (isEditing) {
+      navigate(`/recipes/${id}`)
+    } else {
+      navigate('/profile')
+    }
 
   } catch (error) {
     console.error('Error saving recipe:', error)

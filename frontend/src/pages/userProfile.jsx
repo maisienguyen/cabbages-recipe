@@ -940,15 +940,14 @@ useEffect(() => {
                 ))}
               </select>
             )}
-
-            <CreateRecipe
-              embedded
-              recipeId={selectedRecipeId}
-              onSaved={() => {
-                setSelectedRecipeId(null)
-                setRefreshKey(prev => prev + 1)
-              }}
-            />
+    <CreateRecipe
+     embedded
+     recipeId={selectedRecipeId}
+     onSaved={() => {
+      setSelectedRecipeId(null)
+      setRefreshKey(prev => prev + 1)
+     }}
+    />
 
           </div>
           {/* END RIGHT COLUMN */}
