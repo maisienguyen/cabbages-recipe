@@ -1,4 +1,4 @@
-import { Link, Routes, Route } from 'react-router-dom'
+import { Link, Routes, Route, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import CreateRecipe from './pages/createRecipe.jsx'
 import UserLogin from './pages/userLogin.jsx'
@@ -19,7 +19,10 @@ const categories = [
 ]
 
 function App() {
+const navigate = useNavigate()
+
 const [recipes, setRecipes] = useState([])
+const [searchQuery, setSearchQuery] = useState('')
 const [loadingRecipes, setLoadingRecipes] = useState(true)
 const [recipesError, setRecipesError] = useState('')
 
@@ -55,27 +58,44 @@ const latestRecipes = [...recipes]
   .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
   .slice(0, 4)
 
-  const handleSearch = (event) => {
-    event.preventDefault()
+const searchResults = recipes.filter((recipe) => {
+  const query = searchQuery.toLowerCase()
 
-    const query = event.currentTarget.elements.search.value.trim()
+  const title = recipe.title || ''
+  const ingredients = recipe.ingredients || []
+  const username = recipe.author?.username || ''
+  const displayName = recipe.author?.displayName || ''
 
-    if (!query) {
+  return (
+    title.toLowerCase().includes(query) ||
+    ingredients.some(item =>
+      String(item).toLowerCase().includes(query)
+    ) ||
+    username.toLowerCase().includes(query) ||
+    displayName.toLowerCase().includes(query)
+  )
+})
+
+const handleSearch = (event) => {
+  event.preventDefault()
+
+const query = event.currentTarget.elements.search.value.trim()
+  if (!query) {
       alert('Please enter a recipe, ingredient, or creator.')
       return
     }
 
-    alert(`Search for: ${query}`)
+   setSearchQuery(query)
   }
 
-    return (
-      <>
-      <Navbar />
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <div className="app">
+  return (
+    <>
+  <Navbar />
+  <Routes>
+    <Route
+      path="/"
+      element={
+      <div className="app">
 
       <main className="container">
         <section className="hero-section">
@@ -98,6 +118,45 @@ const latestRecipes = [...recipes]
 
             <button type="submit">Search recipes</button>
           </form>
+  {searchQuery && (
+  <div className="search-results">
+    <h3>
+      Search results for "{searchQuery}"
+    </h3>
+
+    {searchResults.length > 0 ? (
+      <div className="search-results-list">
+        {searchResults.map((recipe) => (
+          <Link
+            to={`/recipes/${recipe._id}`}
+            className="search-result-item"
+            key={recipe._id}
+          >
+            <img
+              src={
+                recipe.image?.startsWith('http')
+                  ? recipe.image
+                  : recipe.image
+              }
+              alt={recipe.title}
+            />
+
+            <span>{recipe.title}</span>
+          </Link>
+        ))}
+      </div>
+    ) : (
+      <p>No recipes found. Try another keyword.</p>
+    )}
+
+    <button
+      type="button"
+      onClick={() => setSearchQuery('')}
+    >
+      Clear search
+    </button>
+  </div>
+)}
         </section>
 
         <section className="section">

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Heart, Bookmark, MessageCircle } from 'lucide-react'
 import { useAuth } from '../context/authContext'
@@ -157,9 +157,11 @@ function RecipeListCard({ recipe }) {
   )
 }
 
-
 function Recipes() {
-    const [searchQuery, setSearchQuery] = useState('');
+  const [searchParams] = useSearchParams()
+    const [searchQuery, setSearchQuery] = useState(
+      searchParams.get('search') || ''
+    );
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [sortBy, setSortBy] = useState('latest');
     const [selectedTime, setSelectedTime] = useState('all');
@@ -191,10 +193,19 @@ function Recipes() {
     const filteredRecipes = recipes
     .filter((recipe) => {
       const authorName = recipe.author?.username || 'Unknown'
+      const displayName = recipe.author?.displayName || ''
+
+      const query = searchQuery.toLowerCase()
+
+      const matchesIngredients = (recipe.ingredients || []).some(
+       ingredient => String(ingredient).toLowerCase().includes(query)
+      )
 
       const matchesSearch =
-        recipe.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        recipe.author.toLowerCase().includes(searchQuery.toLowerCase())
+        recipe.title?.toLowerCase().includes(query) ||
+        authorName.toLowerCase().includes(query) ||
+        displayName.toLowerCase().includes(query) ||
+        matchesIngredients
 
       const matchesCategory =
         selectedCategory === 'all' ||
