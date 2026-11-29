@@ -5,6 +5,7 @@ import { useAuth } from '../context/authContext'
 import handleLike from '../utils/handleLike'
 import handleBookmark from '../utils/handleBookmark'
 import getCommentCount from '../utils/getCommentCount'
+import getImageUrl from '../utils/getImageUrl'
 
 function RecipeCard({ recipe, rank, latest = false }) {
 	const { user, loading: authLoading } = useAuth()
@@ -42,18 +43,12 @@ function RecipeCard({ recipe, rank, latest = false }) {
 			fetchCommentCount();
 		}
   }, [recipe, user, authLoading])
-
+	console.log('Recipe image:', recipe.image)
   return (
     <article className="recipe-card">
       <div className="recipe-image">
         <img
-        	src={
-    				!recipe.image
-      			? '/placeholder-recipe.jpg'
-      			: recipe.image.startsWith('http')
-        		? recipe.image
-        		: recipe.image
-  				}
+  				src={getImageUrl(recipe.image)}
   				alt={recipe.title}
   				loading="lazy"
 				/>

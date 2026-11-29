@@ -7,6 +7,7 @@ const cookieParser = require("cookie-parser");
 const recipeRoutes = require('./routes/recipeRoutes')
 const commentRoutes = require('./routes/commentRoutes')
 const notificationRoutes = require('./routes/notificationRoutes')
+const path = require('path');
 
 dotenv.config();
 
@@ -27,7 +28,7 @@ connectDB();
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use('/uploads', express.static('uploads'))
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 app.use(cookieParser());
 app.use(
    cors({

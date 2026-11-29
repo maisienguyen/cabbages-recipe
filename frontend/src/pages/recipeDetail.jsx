@@ -5,6 +5,7 @@ import { useAuth } from '../context/authContext'
 import handleLike from '../utils/handleLike'
 import handleBookmark from '../utils/handleBookmark'
 import './recipeDetail.css'
+import getImageUrl from '../utils/getImageUrl'
 
 function RecipeDetail() {
   const { id } = useParams()
@@ -255,13 +256,7 @@ const handleDeleteComment = async (commentId) => {
           {/* Recipe image */}
           <img
             className="detail-image"
-            src={
-              !recipe.image
-                ? '/placeholder-recipe.jpg'
-                : recipe.image.startsWith('http')
-                  ? recipe.image
-                  : recipe.image
-            }
+            src={getImageUrl(recipe.image)}
             alt={recipe.title}
           />
 
