@@ -358,7 +358,6 @@ const handleDeleteComment = async (commentId) => {
         {recipe.author?.displayName || recipe.author?.username || 'Unknown'}
       </h3>
       <p>@{recipe.author?.username || 'unknown'}</p>
-      <p>User ID: {recipe.author?._id}</p>
     </div>
   </div>
 
